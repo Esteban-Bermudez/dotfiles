@@ -51,6 +51,35 @@ Return a canonical profile_url so it copies an authoritative link.
 EOF
 ```
 
+## Before changing pushed commits: check for human review
+
+Before any command that changes the content of commits already pushed to a PR
+branch — `--fixup`/`--autosquash`, `commit --amend`, squash, reorder, or
+`reset` — check whether a human has reviewed the PR:
+
+```bash
+gh api repos/<owner>/<repo>/pulls/<n>/reviews --paginate \
+  --jq '[.[] | select(.user.type != "Bot")] | length'
+gh api repos/<owner>/<repo>/pulls/<n>/comments --paginate \
+  --jq '[.[] | select(.user.type != "Bot")] | length'
+```
+
+Bots (`cursor[bot]`, `pavel-reviewer[bot]`) do not count. For a stacked PR,
+check every PR the command will rewrite, not only the current one.
+
+- **No human review yet:** fixup, amend, and squash freely, then force-push
+  with lease, so history stays clean.
+- **A human has reviewed:** add a new commit on top for every change, so the
+  reviewer can read only the commits added since their review. No fixup,
+  amend, squash, or reorder of existing commits.
+
+Rebasing onto the base branch, or restacking with `gh stack rebase`, is fine
+either way: it keeps every commit and its message, and new commits stay at the
+top. Force-push with lease afterwards. Never merge the base branch into a
+feature branch.
+
+When unsure, treat the PR as human-reviewed.
+
 ## After committing: stop
 
 Do **not** push or open a PR until the user explicitly asks. Summarize what
