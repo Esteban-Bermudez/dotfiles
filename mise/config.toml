@@ -28,6 +28,7 @@ stripe = "latest"
 vercel = "latest"
 pi = "latest"
 ffmpeg = "latest"
+claude = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node", "ruby"]
