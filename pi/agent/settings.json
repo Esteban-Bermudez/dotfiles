@@ -7,16 +7,17 @@
   "packages": [
     "npm:@gotgenes/pi-anthropic-auth",
     "npm:pi-web-access",
-    "npm:pi-mcp-adapter",
     "npm:@fgladisch/pi-welcome-message",
     "npm:@senad-d/micme",
     "npm:pi-nvim",
     "npm:@latentminds/pi-quotas",
     "git:github.com/LoneExile/pi-output-styles",
     "npm:pi-memory",
-    "npm:pi-session-auto-rename",
+    "npm/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
     "npm:@heyhuynhgiabuu/pi-oauth-antigravity",
-    "npm:opencode-pi"
+    "npm:pi-subagents",
+    "git:github.com/DietrichGebert/ponytail",
+    "../../../Projects/pi-renamer"
   ],
   "images": {
     "blockImages": false
