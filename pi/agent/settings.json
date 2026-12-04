@@ -14,7 +14,6 @@
     "git:github.com/LoneExile/pi-output-styles",
     "npm:pi-memory",
     "npm/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
-    "npm:@heyhuynhgiabuu/pi-oauth-antigravity",
     "npm:pi-subagents",
     "git:github.com/DietrichGebert/ponytail",
     "../../../Projects/pi-renamer"
@@ -37,7 +36,6 @@
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-6.1-sol",
     "openai-codex/gpt-6-astra",
-    "antigravity/gemini-3.8-flash",
     "opencode-go/claude-haiku-5-5",
     "opencode-go/deepseek-v4.1-flash",
     "opencode-go/gpt-6-luna",
