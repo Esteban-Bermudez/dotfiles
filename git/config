@@ -1,7 +1,7 @@
 [alias]
   co = checkout
   brunt = "!f() { git checkout $(git branch --sort=-committerdate | fzf -q "${@:-''}"); }; f"
-  form = !git fetch origin main:main && git rebase -i main || git fetch origin master:master && git rebase -i master
+	form = "!f() {\n  if git fetch origin main:main; then\n    git rebase -i main\n  elif git fetch origin master:master; then\n    git rebase -i master\n  else\n    return 1\n  fi\n}; f"
   forb = "!f() { git fetch origin $1:$1 && git rebase -i $1; }; f"
   lease = !git push --force-with-lease
   append = !git commit --amend --no-edit
@@ -12,7 +12,7 @@
   track = !git config --local status.showUntrackedFiles normal
   untrack = !git config --local status.showUntrackedFiles no
   newb = "!f() { git checkout -b esteban/$1; }; f"
-  lof = !git log --oneline | fzf --preview \"echo {} | awk '{print \\$1 }' | xargs git show --color=always\" | awk '{print $1}' | xargs git show
+  lof = !git log --oneline | fzf --preview \"echo {} | awk '{print \\$1 }' | xargs git show -p --stat --color=always\" | awk '{print $1}' | xargs git show -p --stat
 [commit]
 	verbose = true
 [pull]
