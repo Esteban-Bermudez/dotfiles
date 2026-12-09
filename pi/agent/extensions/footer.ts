@@ -81,11 +81,16 @@ export default function (pi: ExtensionAPI) {
     { name: "cyan", ansi: "\x1b[96m" },
   ] as const
 
-  type SessionNameColor = (typeof SESSION_NAME_COLORS)[number]
+  type SessionColor = (typeof SESSION_NAME_COLORS)[number]
 
-  function pickSessionColor(exclude?: SessionNameColor): SessionNameColor {
+  function pickSessionColor(exclude?: SessionColor): SessionColor {
     const pool = exclude ? SESSION_NAME_COLORS.filter((c) => c.ansi !== exclude.ansi) : SESSION_NAME_COLORS
     return pool[Math.floor(Math.random() * pool.length)]
+  }
+
+  function namedSessionColor(value: string): SessionColor | undefined {
+    const normalized = value.trim().toLowerCase().replace(/^bright/, "")
+    return SESSION_NAME_COLORS.find((color) => color.name === normalized)
   }
 
   let sessionColor = pickSessionColor()
@@ -98,13 +103,28 @@ export default function (pi: ExtensionAPI) {
     emitSessionColor()
   })
 
-  pi.registerCommand("footer-color", {
-    description: "Re-roll the footer session-name color",
-    handler: async (_args, ctx) => {
-      sessionColor = pickSessionColor(sessionColor)
+  pi.registerCommand("color", {
+    description: "Re-roll the session color, or set it with /color <name>",
+    getArgumentCompletions: (prefix) => {
+      const typed = String(prefix || "").trim().toLowerCase()
+      const values = SESSION_NAME_COLORS.map((color) => color.name).filter((name) => name.startsWith(typed))
+      return values.length ? values.map((value) => ({ value, label: value })) : null
+    },
+    handler: async (args, ctx) => {
+      const requested = String(args || "").trim()
+      if (requested) {
+        const named = namedSessionColor(requested)
+        if (!named) {
+          ctx.ui.notify(`Unknown color "${requested}". Use ${SESSION_NAME_COLORS.map((c) => c.name).join(", ")}.`, "warning")
+          return
+        }
+        sessionColor = named
+      } else {
+        sessionColor = pickSessionColor(sessionColor)
+      }
       emitSessionColor()
       currentTui?.requestRender()
-      ctx.ui.notify("Footer session color re-rolled", "info")
+      ctx.ui.notify(`Session color: ${sessionColor.name}`, "info")
     },
   })
 
