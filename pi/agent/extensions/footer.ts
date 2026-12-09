@@ -73,25 +73,36 @@ export default function (pi: ExtensionAPI) {
   })
 
   const SESSION_NAME_COLORS = [
-    "\x1b[91m",
-    "\x1b[92m",
-    "\x1b[93m",
-    "\x1b[94m",
-    "\x1b[95m",
-    "\x1b[96m",
-  ]
+    { name: "red", ansi: "\x1b[91m" },
+    { name: "green", ansi: "\x1b[92m" },
+    { name: "yellow", ansi: "\x1b[93m" },
+    { name: "blue", ansi: "\x1b[94m" },
+    { name: "magenta", ansi: "\x1b[95m" },
+    { name: "cyan", ansi: "\x1b[96m" },
+  ] as const
 
-  function pickSessionColor(exclude?: string): string {
-    const pool = exclude ? SESSION_NAME_COLORS.filter((c) => c !== exclude) : SESSION_NAME_COLORS
+  type SessionNameColor = (typeof SESSION_NAME_COLORS)[number]
+
+  function pickSessionColor(exclude?: SessionNameColor): SessionNameColor {
+    const pool = exclude ? SESSION_NAME_COLORS.filter((c) => c.ansi !== exclude.ansi) : SESSION_NAME_COLORS
     return pool[Math.floor(Math.random() * pool.length)]
   }
 
   let sessionColor = pickSessionColor()
 
+  function emitSessionColor() {
+    pi.events.emit("session-color:changed", { color: sessionColor.name, ansi: sessionColor.ansi })
+  }
+
+  pi.events.on("session-color:request", () => {
+    emitSessionColor()
+  })
+
   pi.registerCommand("footer-color", {
     description: "Re-roll the footer session-name color",
     handler: async (_args, ctx) => {
       sessionColor = pickSessionColor(sessionColor)
+      emitSessionColor()
       currentTui?.requestRender()
       ctx.ui.notify("Footer session color re-rolled", "info")
     },
@@ -99,6 +110,7 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("session_start", async (_event, ctx) => {
     sessionColor = pickSessionColor()
+    emitSessionColor()
     ctx.ui.setFooter((tui, theme, footerData) => {
       currentTui = tui as unknown as { requestRender: () => void }
 
@@ -151,7 +163,7 @@ export default function (pi: ExtensionAPI) {
           const styleIndicator = styleName ? `\x1b[35m${styleName}\x1b[39m` : undefined
 
           const sessionName = ctx.sessionManager.getSessionName()
-          const coloredName = sessionName ? `${sessionColor}\x1b[1m${sessionName}\x1b[22m\x1b[39m` : undefined
+          const coloredName = sessionName ? `${sessionColor.ansi}\x1b[1m${sessionName}\x1b[22m\x1b[39m` : undefined
 
           const leftRestParts: string[] = []
           if (branch) leftRestParts.push(branch)
