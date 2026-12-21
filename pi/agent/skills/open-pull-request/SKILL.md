@@ -30,7 +30,13 @@ body has no bare ticket line at the top. Don't invent a key or block on one.
 - **First line is the bare ticket key on its own line** (e.g. `PVD-1701`),
   unless there is no ticket — then skip it. Either way, do not add a `## What`
   heading.
-- A short paragraph of what changed and why (mirror the commit body).
+- A short paragraph of what changed and why (mirror the commit body). The
+  description covers this PR's own code; the ticket and the diff carry the rest.
+- Link another PR only when this one depends on it to work or to make sense
+  (for example, it reads a column another PR adds): one line naming that PR and
+  why. Merge and rollout order go to the user in chat, not into the PR.
+- Include an infrastructure command (SQL, deploy step) only when the repo's own
+  conventions require it in the PR description.
 - A `#### Testing` section (heading 4): what you ran and the result.
 
 Example:
