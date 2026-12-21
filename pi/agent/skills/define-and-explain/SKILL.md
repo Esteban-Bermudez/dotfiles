@@ -11,11 +11,7 @@ Turn a ticket plus its surrounding context into one response that a newcomer can
 
 Read everything before writing a word. Done when every source below that exists has been read:
 
-- **The ticket**: description, every comment, and linked issues. For a Jira key or URL, load the token privately and fetch it. Never print the token:
-  ```bash
-  eval "$(grep -m1 'JIRA_API_TOKEN=' ~/.zshenv)" >/dev/null 2>&1; export JIRA_API_TOKEN
-  jira issue view PVD-1234 --plain --comments 20
-  ```
+- **The ticket**: description, every comment, and linked issues, fetched with the Atlassian MCP tools when given a Jira key or URL.
 - **What the user pasted**: standup notes, Google Doc text, Slack threads.
 - **The repo's own vocabulary**: glossary, domain docs, and ADRs that touch the ticket's terms (in the bidder, `docs/domain/glossary.md` and `docs/domain/bid-lifecycle.md`). Use these so definitions match how the team uses the words, and so you can name real code identifiers.
 

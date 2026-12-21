@@ -64,8 +64,9 @@ gh api repos/<owner>/<repo>/pulls/<n>/comments --paginate \
   --jq '[.[] | select(.user.type != "Bot")] | length'
 ```
 
-Bots (`cursor[bot]`, `pavel-reviewer[bot]`) do not count. For a stacked PR,
-check every PR the command will rewrite, not only the current one.
+Run the check right before each force-push, since a review can land
+mid-session. Bots (`cursor[bot]`, `pavel-reviewer[bot]`) do not count. For a
+stacked PR, check every PR the command will rewrite, not only the current one.
 
 - **No human review yet:** fixup, amend, and squash freely, then force-push
   with lease, so history stays clean.

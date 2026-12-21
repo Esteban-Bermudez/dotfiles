@@ -17,8 +17,8 @@ Format: `<TICKET> <subject>` — the ticket key, a space, then the commit subjec
 PVD-1701 Add profile_url to MCP newsletter tools
 ```
 
-Derive the ticket key (e.g. `PVD-1701`) from the branch name
-(`PVD-1701-...`), the conversation, or the ticket itself.
+Derive the ticket key from the branch name (`pvd-1701-...`, uppercased), the
+conversation, or the ticket itself.
 
 **No ticket?** Some work (lint cleanups, chores) has no Jira ticket. When
 there genuinely is no ticket, omit the key entirely — the title is just the
