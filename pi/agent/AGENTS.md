@@ -6,6 +6,8 @@ These apply in every repo. A repo's own `AGENTS.md`, `CLAUDE.md`, `.agents/skill
 
 Before writing code, find how the repo already solves the same problem and match its idiom, naming and file layout. Use the repo's own tooling for lint and tests (`mise run ...`, Docker, package scripts). Run the tests your change affects; CI runs the full suite.
 
+Where a skill says `GLOSSARY.md`, use the glossary the repo already has: `docs/domain/glossary.md` in most Paved repos, `CONTEXT.md` in some personal ones.
+
 ## Esteban decides
 
 Each approval covers only the instance he approved:

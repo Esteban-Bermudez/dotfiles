@@ -1,15 +1,15 @@
 ---
 name: ship-loop
-description: Esteban's end-to-end ticket loop - Jira and jotix setup, a worktree, Opus worker subagents writing test-first, PAVEL and ponytail reviews until clean, then rebased PRs and a status report. Use when Esteban asks to implement a ticket end to end, to "follow the loop", or for "TDD, DRY, YAGNI, PAVEL and ponytail until clean, then PRs".
+description: Esteban's end-to-end ticket loop - Jira and jotix setup, a worktree, test-first implementation, PAVEL reviews until clean with ponytail and code-review passes, then rebased PRs and a status report. Use when Esteban asks to implement a ticket end to end, to "follow the loop", or for "TDD, DRY, YAGNI, PAVEL and ponytail until clean, then PRs".
 ---
 
 # Ship loop
 
 Asking for this loop is Esteban's go-ahead to move the ticket, update its jotix todo, run subagents, commit, push and open PRs; the "wait for the user" steps in the skills below are already satisfied. These still go to him first: product decisions, any PR or Jira comment (exact text), deploys and infrastructure changes.
 
-For ticket work this replaces the generic `/review-loop` prompt: the reviewers are PAVEL and ponytail, and the loop runs until both are clean, with no round cap.
+For ticket work this replaces the generic `/review-loop` prompt.
 
-Skills used: jotix, tdd, ponytail, git-commit, pavel-review, ponytail-review and open-pull-request. Your skill list has their paths.
+Skills used: jotix, tdd, ponytail, git-commit, pavel-review, ponytail-review, code-review and open-pull-request. Your skill list has their paths.
 
 ## 1. Set up
 
@@ -26,38 +26,55 @@ Done when the ticket is In Progress and assigned, the todo exists, and every wor
 
 ## 2. Implement
 
-Delegate to `worker` subagents with `model: "anthropic/claude-opus-5-6"`. One writer per worktree; run workers in parallel only across different worktrees. For big tasks set `options.timeoutMs: 5400000`: the default 30 minutes can stop a worker mid-report.
+Write a small, single-repo change yourself. Use `worker` subagents when the ticket is big enough to crowd your context, or when repos can be built in parallel.
 
-Workers start cold: they get the repo's `AGENTS.md` but neither the global one nor any skill list. Each brief carries the ticket and acceptance criteria, the worktree path and base branch, the repo's convention files, decisions made so far, the absolute paths of the tdd, ponytail and git-commit skills, and these rules:
+Whoever writes the code, here and for review fixes, follows these rules:
 
-- **TDD**: write the failing test, run it and see it fail, then implement (tdd skill). Name the test seams in the brief; that settles the skill's "confirm the seams" step.
+- **TDD**: write the failing test, run it and see it fail, then implement (tdd skill). The ticket's acceptance criteria settle the test seams, so the skill's "confirm the seams" step needs no answer from Esteban.
 - **DRY**: reuse existing code; generalise it rather than copy it.
 - **YAGNI**: implement by the ponytail skill, and leave pre-existing code outside the ticket alone.
 - **Comments**: follow "Code comments" in `~/.config/pi/agent/AGENTS.md`.
 - **Checks**: use the repo's own commands (`mise run check`, its npm, rspec or rubocop commands) on the specs the change affects; CI runs the full suite.
 - **Commits**: git-commit skill. Refactor and feature in separate commits.
 - **Incidental problems** (rotted test, vacuous assertion, masked bug): fix in a commit holding only that change, then stop and report it.
-- **Report**: changed files, commits, commands with results, test counts.
 
 Bring every incidental fix and every open product question to Esteban, and wait for his answer before continuing.
 
 Done when checks pass and every worktree is committed and clean.
 
-## 3. Review until clean
+### Briefing a worker
 
-Each round runs both reviews on the committed branch, in parallel:
+Launch with `model: "anthropic/claude-opus-5-6"`, one writer per worktree. For big tasks set `options.timeoutMs: 5400000`: the default 30 minutes can stop a worker mid-report.
 
-- **PAVEL** per the pavel-review skill. Pass every paired repo of the same change as `--related <worktree>`.
-- **ponytail** by a `reviewer` subagent on the same Opus model, told to read and follow the ponytail-review skill. It has no shell, so give it the worktree path, the changed files (`git diff --name-only origin/<base>...HEAD`), the diff saved to `/tmp/<key>-review.diff`, and a base checkout: `git worktree add --detach /tmp/<key>-base origin/<base>`.
+Workers start cold: they get the repo's `AGENTS.md` but neither the global one nor any skill list. Each brief carries the ticket and acceptance criteria, the worktree path and base branch, the repo's convention files, decisions made so far, the test seams, the absolute paths of the tdd, ponytail and git-commit skills, and the rules above. Ask it to report changed files, commits, commands with results, and test counts.
 
-Then:
+## 3. Review
 
-- Fix every PAVEL `NEW`/`OPEN` finding, every ponytail Must fix and Should fix, and cheap Nice to haves, with an Opus worker under the same rules (test first).
-- A finding that is intended by the ticket or Esteban's decision: record the reason with `pavel review reply`.
-- A finding that needs a product decision: ask Esteban; keep the current behaviour until he answers.
-- Start the next round.
+Reviews run on the committed branch:
 
-Done when one round has PAVEL `✔ Clean` and ponytail `Verdict: Ship.`. Remove `/tmp/<key>-base` with `git worktree remove`.
+1. **Opening round**: PAVEL and ponytail in parallel.
+2. **PAVEL rounds**: fix, then run PAVEL again until it is `✔ Clean`. There is no round cap, because late rounds still find real bugs.
+3. **Closing pass**, once: code-review, plus ponytail again if the code changed since the opening round.
+4. If the closing pass led to code changes, repeat step 2.
+
+Done when PAVEL is `✔ Clean` on the final commit and every closing finding is fixed or answered. Then remove `/tmp/<key>-base` with `git worktree remove`.
+
+### Running each reviewer
+
+- **PAVEL**: per the pavel-review skill. Pass every paired repo of the same change as `--related <worktree>`.
+- **ponytail**: one `reviewer` subagent told to read and follow the ponytail-review skill, given by absolute path.
+- **code-review**: per that skill, with `origin/<base>` as the fixed point and the Jira ticket as the spec. Paste the ticket's text into the Spec brief; the skill's issue-tracker setup is not needed. Use `reviewer` for both of its subagents.
+
+`reviewer` subagents run on `anthropic/claude-opus-5-6` and have no shell. Give each one the worktree path, the commit list, the changed files (`git diff --name-only origin/<base>...HEAD`), the diff saved to `/tmp/<key>-review.diff`, and a base checkout: `git worktree add --detach /tmp/<key>-base origin/<base>`.
+
+### Handling findings
+
+Confirm each finding against the code before acting on it.
+
+- **Real**: fix PAVEL findings, ponytail Must fix and Should fix, and code-review findings that cite a repo rule or a line of the ticket.
+- **Wrong or intended**: leave the code alone and record the evidence or the decision, with `pavel review reply` for PAVEL findings.
+- **Needs a product decision**: ask Esteban; keep the current behaviour until he answers.
+- **Optional** (ponytail Nice to have, code-review smells): list in the report. Fixing them adds code that needs its own review.
 
 ## 4. Ship
 
@@ -71,7 +88,9 @@ Done when one round has PAVEL `✔ Clean` and ponytail `Verdict: Ship.`. Remove 
 Give Esteban a brief status:
 
 - PR links, and what changed in each
-- review results: PAVEL rounds and final state, ponytail verdict
+- review results: PAVEL rounds and final state, ponytail verdict, code-review findings per axis
+- findings rejected as wrong, with the reason, and optional ones left unfixed
+- when PAVEL was still finding new bugs in round 4 or later: say so, and whether the PR should be split
 - test counts
 - open decisions
 - what he must do: merge order, deploy and infrastructure commands
