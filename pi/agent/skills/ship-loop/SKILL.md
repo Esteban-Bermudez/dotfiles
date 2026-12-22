@@ -1,6 +1,6 @@
 ---
 name: ship-loop
-description: Esteban's end-to-end ticket loop - Jira and jotix setup, a worktree, test-first implementation, PAVEL reviews until clean with ponytail and code-review passes, then rebased PRs and a status report. Use when Esteban asks to implement a ticket end to end, to "follow the loop", or for "TDD, DRY, YAGNI, PAVEL and ponytail until clean, then PRs".
+description: Esteban's end-to-end ticket loop - Jira and jotix setup, a worktree, test-first implementation, full reviews with PAVEL until clean, then rebased PRs and a status report. Use when Esteban asks to implement a ticket end to end, to "follow the loop", or for "TDD, DRY, YAGNI, PAVEL and ponytail until clean, then PRs".
 ---
 
 # Ship loop
@@ -9,7 +9,7 @@ Asking for this loop is Esteban's go-ahead to move the ticket, update its jotix 
 
 For ticket work this replaces the generic `/review-loop` prompt.
 
-Skills used: jotix, tdd, ponytail, git-commit, pavel-review, ponytail-review, code-review and open-pull-request. Your skill list has their paths.
+Skills used: jotix, tdd, ponytail, git-commit, review-all, pavel-review and open-pull-request. Your skill list has their paths.
 
 ## 1. Set up
 
@@ -52,29 +52,21 @@ Workers start cold: they get the repo's `AGENTS.md` but neither the global one n
 
 Reviews run on the committed branch:
 
-1. **Opening round**: PAVEL and ponytail in parallel.
-2. **PAVEL rounds**: fix, then run PAVEL again until it is `✔ Clean`. There is no round cap, because late rounds still find real bugs.
-3. **Closing pass**, once: code-review, plus ponytail again if the code changed since the opening round.
-4. If the closing pass led to code changes, repeat step 2.
+1. **Full review**: run the review-all skill.
+2. **Fix, then PAVEL alone** (pavel-review skill) until it is `✔ Clean`. There is no round cap, because late rounds still find real bugs.
+3. **Second full review**, once, if the code changed since the first. Pass along the findings already rejected.
+4. If the second review leads to fixes, repeat step 2, then ship.
 
-Done when PAVEL is `✔ Clean` on the final commit and every closing finding is fixed or answered. Then remove `/tmp/<key>-base` with `git worktree remove`.
+Done when PAVEL is `✔ Clean` on the final commit and every other finding is fixed or answered.
 
-### Running each reviewer
+What to do with each confirmed finding:
 
-- **PAVEL**: per the pavel-review skill. Pass every paired repo of the same change as `--related <worktree>`.
-- **ponytail**: one `reviewer` subagent told to read and follow the ponytail-review skill, given by absolute path.
-- **code-review**: per that skill, with `origin/<base>` as the fixed point and the Jira ticket as the spec. Paste the ticket's text into the Spec brief; the skill's issue-tracker setup is not needed. Use `reviewer` for both of its subagents.
-
-`reviewer` subagents run on `anthropic/claude-opus-5-6` and have no shell. Give each one the worktree path, the commit list, the changed files (`git diff --name-only origin/<base>...HEAD`), the diff saved to `/tmp/<key>-review.diff`, and a base checkout: `git worktree add --detach /tmp/<key>-base origin/<base>`.
-
-### Handling findings
-
-Confirm each finding against the code before acting on it.
-
-- **Real**: fix PAVEL findings, ponytail Must fix and Should fix, and code-review findings that cite a repo rule or a line of the ticket.
-- **Wrong or intended**: leave the code alone and record the evidence or the decision, with `pavel review reply` for PAVEL findings.
+- **Must fix and Should fix**: fix, under the rules in "2. Implement".
+- **Intended** by the ticket or Esteban's decision: leave the code alone and record the reason.
 - **Needs a product decision**: ask Esteban; keep the current behaviour until he answers.
-- **Optional** (ponytail Nice to have, code-review smells): list in the report. Fixing them adds code that needs its own review.
+- **Optional**: list in the report. Fixing them adds code that needs its own review.
+
+Confirm findings from the PAVEL-only rounds against the code too. Answer a wrong or intended PAVEL finding with `pavel review reply`, so the next round knows.
 
 ## 4. Ship
 
@@ -88,8 +80,7 @@ Confirm each finding against the code before acting on it.
 Give Esteban a brief status:
 
 - PR links, and what changed in each
-- review results: PAVEL rounds and final state, ponytail verdict, code-review findings per axis
-- findings rejected as wrong, with the reason, and optional ones left unfixed
+- review results: PAVEL rounds and final state, the last review-all verdict, rejected findings with reasons, and optional ones left unfixed
 - when PAVEL was still finding new bugs in round 4 or later: say so, and whether the PR should be split
 - test counts
 - open decisions

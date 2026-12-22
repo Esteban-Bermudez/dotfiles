@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.10.0",
+  "lastChangelogVersion": "1.11.0",
   "theme": "system/system",
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-6",
@@ -15,7 +15,9 @@
     "npm/node_modules/@jmfederico/pi-web/dist/pi-packages/relays",
     "npm:pi-subagents",
     "git:github.com/DietrichGebert/ponytail",
-    "../../../Projects/pi-renamer"
+    "npm:@estebanforge/pi-antigravity-bridge",
+    "git:git@github.com:Esteban-Bermudez/pi-renamer",
+    "git:git@github.com:Esteban-Bermudez/pi-opencode-serve"
   ],
   "images": {
     "blockImages": false
@@ -45,5 +47,15 @@
   "markdown": {
     "mermaid": "streaming"
   },
-  "tuiMode": "regular"
+  "tuiMode": "regular",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.9.0",
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0",
+    "{\"source\":\"npm:@senad-d/micme\",\"scope\":\"user\"}": "0.5.2",
+    "{\"source\":\"git:github.com/LoneExile/pi-output-styles\",\"scope\":\"user\"}": "0.3.5",
+    "{\"source\":\"npm:pi-memory\",\"scope\":\"user\"}": "0.4.2",
+    "{\"source\":\"npm:@heyhuynhgiabuu/pi-oauth-antigravity\",\"scope\":\"user\"}": "0.3.5",
+    "{\"source\":\"npm:pi-subagents\",\"scope\":\"user\"}": "0.91.0",
+    "{\"source\":\"npm:@estebanforge/pi-antigravity-bridge\",\"scope\":\"user\"}": "1.23.12"
+  }
 }
